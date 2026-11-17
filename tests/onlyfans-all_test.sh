@@ -37,30 +37,42 @@ assert doc["performerByURL"][0]["action"] == "scrapeXPath"
 assert doc["performerByURL"][0]["scraper"] == "performerScraper"
 assert "performerScraper" in doc["xPathScrapers"]
 
+def to_py_repl(go_repl):
+    # Go's $1/$2 back-references become Python's \1/\2 for these checks.
+    return re.sub(r"\$(\d)", r"\\\1", go_repl)
+
 # Scene and Image go through the Coomer JSON API, with the FansDB rewrite.
-rewrite = None
 for entry in doc["sceneByURL"]:
     assert entry["action"] == "scrapeJson", "sceneByURL action must be scrapeJson"
-    rewrite = entry["queryURLReplace"]["url"][0]
-assert rewrite is not None
 assert doc["sceneByFragment"]["action"] == "scrapeJson"
 assert doc["imageByURL"][0]["action"] == "scrapeJson"
 
-pattern = rewrite["regex"]
-replacement = rewrite["with"]
-sample = "https://onlyfans.com/123456789/someuser"
-# Go's $1/$2 back-references become Python's \1/\2 for this check.
-py_repl = re.sub(r"\$(\d)", r"\\\1", replacement)
-got = re.sub(pattern, py_repl, sample)
-want = "https://coomer.st/api/v1/onlyfans/user/someuser/post/123456789"
-assert got == want, f"URL rewrite gave {got!r}, want {want!r}"
+rewrites = [
+    doc["sceneByURL"][0]["queryURLReplace"]["url"][0],
+    doc["sceneByFragment"]["queryURLReplace"]["url"][0],
+    doc["imageByURL"][0]["queryURLReplace"]["url"][0],
+]
 
-# Studio name: first word of the user, plus " (OnlyFans)".
-scene = doc["jsonScrapers"]["sceneScraper"]["scene"]
-studio_regex = scene["Studio"]["Name"]["postProcess"][0]["replace"][0]
-studio_with = re.sub(r"\$(\d)", r"\\\1", studio_regex["with"])
-studio = re.sub(studio_regex["regex"], studio_with, "someuser")
-assert studio == "someuser (OnlyFans)", f"studio gave {studio!r}"
+# Usernames with '-' or '.' must come through the rewrite whole.
+users = ["someuser", "some-user", "john.doe"]
+post_id = "123456789"
+for rewrite in rewrites:
+    for user in users:
+        sample = f"https://onlyfans.com/{post_id}/{user}"
+        got = re.sub(rewrite["regex"], to_py_repl(rewrite["with"]), sample)
+        want = f"https://coomer.st/api/v1/onlyfans/user/{user}/post/{post_id}"
+        assert got == want, f"URL rewrite of {sample!r} gave {got!r}, want {want!r}"
+
+# Studio name: the whole user name, plus " (OnlyFans)", in both Scene and Image.
+studio_specs = [
+    doc["jsonScrapers"]["sceneScraper"]["scene"],
+    doc["jsonScrapers"]["imageScraper"]["image"],
+]
+for spec in studio_specs:
+    studio_regex = spec["Studio"]["Name"]["postProcess"][0]["replace"][0]
+    for user in users:
+        studio = re.sub(studio_regex["regex"], to_py_repl(studio_regex["with"]), user)
+        assert studio == f"{user} (OnlyFans)", f"studio of {user!r} gave {studio!r}"
 
 print("scraper YAML checks passed")
 PY
