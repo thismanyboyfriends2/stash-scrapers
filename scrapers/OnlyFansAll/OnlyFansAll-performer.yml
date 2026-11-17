@@ -1,0 +1,41 @@
+name: "OnlyFansAll Performer"
+
+# Performers from OnlyFans profile pages, scraped through CDP (needs a Chrome path in Stash).
+# In the OnlyFansAll package, next to OnlyFansAll.yml. Stash allows one driver per scraper file,
+# so the CDP driver lives here and not in the Scene and Image file.
+
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - onlyfans.com/
+    scraper: performerScraper
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Aliases:
+        selector: //div[contains(@class, 'g-user-name')]/text()
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+      Details:
+        selector: //div[contains(@class, 'b-user-info__text')]//text()
+        concat: "\n"
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+          - replace:
+              - regex: \n\s+
+                with: "\n"
+      Image:
+        selector: //div[contains(@class, 'g-avatar__img-wrapper')]/img/@src
+      URLs:
+        selector: //link[@rel='canonical']/@href | //a[contains(@id, 'm-tab-social')]/@href | //p[contains(@class, 'b-user-info__detail')]//a/text()
+
+driver:
+  useCDP: true
+  sleep: 3
+
+# Last Updated 2026-11-17

@@ -85,6 +85,10 @@ for f in ./scrapers/*.yml; do
 done
 
 find ./scrapers/ -mindepth 2 -name "*.yml" -print0 | while read -d $'\0' f; do
+    # a folder with a package file builds once, as that package, not once per YAML
+    if [ -f "$(dirname "$f")/package" ]; then
+        continue
+    fi
     buildScraper "$f"
 done
 

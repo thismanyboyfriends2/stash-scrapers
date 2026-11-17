@@ -1,19 +1,13 @@
 name: "OnlyFansAll"
 
-# One scraper for OnlyFans:
-#   Performers: profile pages on onlyfans.com, scraped through CDP (same as onlyfans-performer).
+# Scenes and Images for OnlyFans. Performers are in OnlyFansAll-performer.yml, in the same
+# package. Stash allows one driver per scraper file, so this file has no CDP driver.
 #   Scenes and Images: a Post URL (onlyfans.com/<postid>/<user>) is rewritten to the Coomer
 #   API and read as JSON. See docs/adr/0003-onlyfans-scenes-and-images-come-from-coomer.md.
 #
 # The Scene and Image logic is copied from FansDB's OnlyFans (Coomer) scraper, package
 # OnlyFansCoomer, from the FansDB index at https://fansdb.github.io/metadata-scrapers/main/index.yml
 # Thanks to FansDB for the original.
-
-performerByURL:
-  - action: scrapeXPath
-    url:
-      - onlyfans.com/
-    scraper: performerScraper
 
 sceneByURL:
   - action: scrapeJson
@@ -45,30 +39,6 @@ imageByURL:
       url:
         - regex: 'https://onlyfans.com/(\d+)/([^/?#]+)'
           with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
-
-xPathScrapers:
-  performerScraper:
-    performer:
-      Aliases:
-        selector: //div[contains(@class, 'g-user-name')]/text()
-        postProcess:
-          - replace:
-              - regex: ^\s+|\s+$
-                with: ""
-      Details:
-        selector: //div[contains(@class, 'b-user-info__text')]//text()
-        concat: "\n"
-        postProcess:
-          - replace:
-              - regex: ^\s+|\s+$
-                with: ""
-          - replace:
-              - regex: \n\s+
-                with: "\n"
-      Image:
-        selector: //div[contains(@class, 'g-avatar__img-wrapper')]/img/@src
-      URLs:
-        selector: //link[@rel='canonical']/@href | //a[contains(@id, 'm-tab-social')]/@href | //p[contains(@class, 'b-user-info__detail')]//a/text()
 
 jsonScrapers:
   sceneScraper:
@@ -107,10 +77,7 @@ jsonScrapers:
                   with: "$1 (OnlyFans)"
 
 # Scene and Image requests go to Coomer and need these headers (as in FansDB's scraper).
-# Performer pages need CDP; both are set here because a scraper has one driver block.
 driver:
-  useCDP: true
-  sleep: 3
   headers:
     - Key: User-Agent
       Value: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0

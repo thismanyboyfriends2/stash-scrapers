@@ -1,0 +1,6 @@
+name: OnlyFansAll
+
+# Package marker, read by build_site.sh (not a Stash scraper: no .yml extension).
+# The folder builds once as package OnlyFansAll, with every YAML in it in one zip.
+# Stash allows one driver per scraper file, so posts and performers are two YAML files.
+# See docs/adr/0003-onlyfans-scenes-and-images-come-from-coomer.md.

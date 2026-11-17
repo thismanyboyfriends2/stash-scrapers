@@ -21,7 +21,7 @@ The scrapers will appear in the Available Scrapers list.
 | **Cruel Girlfriend** | Scrapes scenes and galleries from cruelgf.com. Extracts title, date, description, tags, performers (from page title), and cover image. Supports both direct clip URLs and ThePornDB-style `.html` URLs. |
 | **Cum Eating Cuckolds** | Scrapes scenes from cumeatingcuckolds.com. Extracts title, description, date, performer(s), cover image, and site code from the page's embedded schema.org JSON-LD data. Supports both public `/tour/updates/` and subscriber `/subscriber/fiction/` scene URLs. |
 | **MeanBitches** | Scrapes scenes and galleries from megasite.meanworld.com. Supports URL scraping, scene search, and metadata enrichment. |
-| **OnlyFansAll** | One OnlyFans scraper for Performers, Scenes and Images. Performers come from OnlyFans profile pages (display name as alias, bio, profile image, linked URLs). Scenes and Images come from a post URL (`onlyfans.com/<postid>/<user>`), read from the Coomer archive, so they only work for posts Coomer has archived. Scene and Image logic is copied from FansDB's OnlyFans (Coomer) scraper. |
+| **OnlyFansAll** | One OnlyFans package for Performers, Scenes and Images. Scenes and Images come from a post URL (`onlyfans.com/<postid>/<user>`), read from the Coomer archive, so they need no Chrome or login, but only work for posts Coomer has archived. Performers come from OnlyFans profile pages (display name as alias, bio, profile image, linked URLs) and need a CDP Chrome. Scene and Image logic is copied from FansDB's OnlyFans (Coomer) scraper. |
 | **OnlyFans Performer Scraper** | Deprecated: superseded by OnlyFansAll. Kept for one release, then removed. Scrapes performer metadata from OnlyFans profile pages. |
 | **Performer Image Scraper** | Utility scraper that sets the currently viewed image as the attached performer's profile picture. Requires exactly one performer to be tagged on the image. |
 
@@ -33,7 +33,7 @@ Requires Python packages: `requests`, `beautifulsoup4`, `lxml`
 
 ### OnlyFansAll
 
-Performers use Chrome DevTools Protocol (CDP) for JavaScript rendering, so the Chrome path must be set (see below). Scenes and Images are read from `coomer.st` and need no login, but depend on Coomer being up and having archived the post.
+Scenes and Images are read from `coomer.st` and need no Chrome and no login, but depend on Coomer being up and having archived the post. Performers use Chrome DevTools Protocol (CDP) for JavaScript rendering, so the Chrome path must be set (see below).
 
 ### OnlyFans Performer Scraper
 

@@ -16,3 +16,4 @@ Post pages on onlyfans.com need a logged-in session for most content, and the sc
 - The one scraper depends on two unrelated sites: onlyfans.com for Performers and Coomer for Posts.
 - Package ID is `OnlyFansAll`, so it doesn't collide with FansDB's `OnlyFans` package. `onlyfans-performer` is kept for one release, then removed.
 - Image and Scene output are the same post-level fields: Details, Date, URL, and Studio as `<user> (OnlyFans)`. No Performer, no Tags, and no per-picture matching.
+- One package, two YAML files (`scrapers/OnlyFansAll/`): Stash allows one driver per scraper file, so Performers (CDP) and Scenes and Images (Coomer headers, no CDP) cannot share a file. Both files ship in the one `OnlyFansAll` package.
