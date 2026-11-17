@@ -58,6 +58,14 @@ jsonScrapers:
             - replace:
                 - regex: ^(.+)$
                   with: "$1 (OnlyFans)"
+      # The post URL is built from the JSON: a multipath with @tostr gives one string,
+      # ["<id>","<user>"], which the replace turns into onlyfans.com/<id>/<user>.
+      URLs:
+        selector: '[post.id,post.user]|@tostr'
+        postProcess:
+          - replace:
+              - regex: '^\["([^"]+)","([^"]+)"\]$'
+                with: 'https://onlyfans.com/$1/$2'
   imageScraper:
     image:
       Title:
@@ -75,6 +83,13 @@ jsonScrapers:
             - replace:
                 - regex: ^(.+)$
                   with: "$1 (OnlyFans)"
+      # The post URL is built from the JSON, as in sceneScraper.
+      URLs:
+        selector: '[post.id,post.user]|@tostr'
+        postProcess:
+          - replace:
+              - regex: '^\["([^"]+)","([^"]+)"\]$'
+                with: 'https://onlyfans.com/$1/$2'
 
 # Scene and Image requests go to Coomer and need these headers (as in FansDB's scraper).
 driver:
