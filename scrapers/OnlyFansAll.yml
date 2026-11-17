@@ -23,7 +23,7 @@ sceneByURL:
     queryURL: "{url}"
     queryURLReplace:
       url:
-        - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+        - regex: 'https://onlyfans.com/(\d+)/([^/?#]+)'
           with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
 
 sceneByFragment:
@@ -32,7 +32,7 @@ sceneByFragment:
   queryURL: "{url}"
   queryURLReplace:
     url:
-      - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+      - regex: 'https://onlyfans.com/(\d+)/([^/?#]+)'
         with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
 
 imageByURL:
@@ -43,7 +43,7 @@ imageByURL:
     queryURL: "{url}"
     queryURLReplace:
       url:
-        - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+        - regex: 'https://onlyfans.com/(\d+)/([^/?#]+)'
           with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
 
 xPathScrapers:
@@ -86,7 +86,7 @@ jsonScrapers:
           selector: post.user
           postProcess:
             - replace:
-                - regex: (\w+)
+                - regex: ^(.+)$
                   with: "$1 (OnlyFans)"
   imageScraper:
     image:
@@ -103,7 +103,7 @@ jsonScrapers:
           selector: post.user
           postProcess:
             - replace:
-                - regex: (\w+)
+                - regex: ^(.+)$
                   with: "$1 (OnlyFans)"
 
 # Scene and Image requests go to Coomer and need these headers (as in FansDB's scraper).
