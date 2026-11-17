@@ -20,6 +20,10 @@ _Avoid_: picture, photo, image file
 The profile picture shown for a Performer, set from an Image or a URL.
 _Avoid_: profile pic, avatar, headshot
 
+**Post**:
+An item on a creator's OnlyFans page, with text and attached media, addressed by a post URL. A Post is not a Stash entity: a scraper turns it into a Scene or an Image, according to which one the user is scraping.
+_Avoid_: tweet (a different site's item), scene (the Stash record a Post can become)
+
 **Fragment**:
 The partial record of a Scene, Performer, Image, etc. that Stash passes to a Scraper as input and expects back as output.
 _Avoid_: payload, input object
