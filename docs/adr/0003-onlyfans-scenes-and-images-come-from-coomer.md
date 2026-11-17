@@ -15,5 +15,6 @@ Post pages on onlyfans.com need a logged-in session for most content, and the sc
 - Scenes and Images only scrape for Posts Coomer has archived, and break if Coomer is down or changes its API.
 - The one scraper depends on two unrelated sites: onlyfans.com for Performers and Coomer for Posts.
 - Package ID is `OnlyFansAll`, so it doesn't collide with FansDB's `OnlyFans` package. `onlyfans-performer` is kept for one release, then removed.
-- Image and Scene output are the same post-level fields: Details, Date, URL, and Studio as `<user> (OnlyFans)`. No Performer, no Tags, and no per-picture matching.
+- Image and Scene output are the same post-level fields: Title, Details, Date, URLs (the post URL, `https://onlyfans.com/<postid>/<user>`, built from the JSON's `post.id` and `post.user`), and Studio as `<user> (OnlyFans)`. No Performer, no Tags, and no per-picture matching.
+- Stash's Image scrape result has no image-file field (the documented fields are Code, Date, Details, Performers, Photographer, Rating, Studio, Tags, Title and URLs), so `imageByURL` cannot return the image itself. The post's media paths (`file`, `attachments`, `previews`) are in the Coomer JSON but are not mapped.
 - One package, two YAML files (`scrapers/OnlyFansAll/`): Stash allows one driver per scraper file, so Performers (CDP) and Scenes and Images (Coomer headers, no CDP) cannot share a file. Both files ship in the one `OnlyFansAll` package.
