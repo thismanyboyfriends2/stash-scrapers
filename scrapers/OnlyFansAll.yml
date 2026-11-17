@@ -1,0 +1,122 @@
+name: "OnlyFansAll"
+
+# One scraper for OnlyFans:
+#   Performers: profile pages on onlyfans.com, scraped through CDP (same as onlyfans-performer).
+#   Scenes and Images: a Post URL (onlyfans.com/<postid>/<user>) is rewritten to the Coomer
+#   API and read as JSON. See docs/adr/0003-onlyfans-scenes-and-images-come-from-coomer.md.
+#
+# The Scene and Image logic is copied from FansDB's OnlyFans (Coomer) scraper, package
+# OnlyFansCoomer, from the FansDB index at https://fansdb.github.io/metadata-scrapers/main/index.yml
+# Thanks to FansDB for the original.
+
+performerByURL:
+  - action: scrapeXPath
+    url:
+      - onlyfans.com/
+    scraper: performerScraper
+
+sceneByURL:
+  - action: scrapeJson
+    url:
+      - https://onlyfans.com
+    scraper: sceneScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+          with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
+
+sceneByFragment:
+  action: scrapeJson
+  scraper: sceneScraper
+  queryURL: "{url}"
+  queryURLReplace:
+    url:
+      - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+        with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
+
+imageByURL:
+  - action: scrapeJson
+    url:
+      - https://onlyfans.com
+    scraper: imageScraper
+    queryURL: "{url}"
+    queryURLReplace:
+      url:
+        - regex: 'https://onlyfans.com/(\d+)/(\w+)'
+          with: 'https://coomer.st/api/v1/onlyfans/user/$2/post/$1'
+
+xPathScrapers:
+  performerScraper:
+    performer:
+      Aliases:
+        selector: //div[contains(@class, 'g-user-name')]/text()
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+      Details:
+        selector: //div[contains(@class, 'b-user-info__text')]//text()
+        concat: "\n"
+        postProcess:
+          - replace:
+              - regex: ^\s+|\s+$
+                with: ""
+          - replace:
+              - regex: \n\s+
+                with: "\n"
+      Image:
+        selector: //div[contains(@class, 'g-avatar__img-wrapper')]/img/@src
+      URLs:
+        selector: //link[@rel='canonical']/@href | //a[contains(@id, 'm-tab-social')]/@href | //p[contains(@class, 'b-user-info__detail')]//a/text()
+
+jsonScrapers:
+  sceneScraper:
+    scene:
+      Title:
+        selector: post.title
+      Details:
+        selector: post.content
+      Date:
+        selector: post.published
+        postProcess:
+          - parseDate: 2006-01-02T15:04:05
+      Studio:
+        Name:
+          selector: post.user
+          postProcess:
+            - replace:
+                - regex: (\w+)
+                  with: "$1 (OnlyFans)"
+  imageScraper:
+    image:
+      Title:
+        selector: post.title
+      Details:
+        selector: post.content
+      Date:
+        selector: post.published
+        postProcess:
+          - parseDate: 2006-01-02T15:04:05
+      Studio:
+        Name:
+          selector: post.user
+          postProcess:
+            - replace:
+                - regex: (\w+)
+                  with: "$1 (OnlyFans)"
+
+# Scene and Image requests go to Coomer and need these headers (as in FansDB's scraper).
+# Performer pages need CDP; both are set here because a scraper has one driver block.
+driver:
+  useCDP: true
+  sleep: 3
+  headers:
+    - Key: User-Agent
+      Value: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0
+    - Key: Referer
+      Value: https://coomer.st
+    - Key: Accept
+      Value: text/css
+
+# Last Updated 2026-11-17
