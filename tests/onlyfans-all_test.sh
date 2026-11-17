@@ -12,8 +12,9 @@ out="$root/_site/onlyfans-all-check"
 pkg="$root/scrapers/OnlyFansAll"
 posts="$pkg/OnlyFansAll.yml"
 performer="$pkg/OnlyFansAll-performer.yml"
+fixture="$root/tests/onlyfans-all-coomer-post.json"
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail(){ echo "FAIL: $1" >&2; exit 1; }
 
 rm -rf "$out"
 (cd "$root" && ./build_site.sh "$out") > /dev/null || fail "build_site.sh exited non-zero"
@@ -33,8 +34,10 @@ echo "$names" | grep -qx 'OnlyFansAll-performer.yml' || fail "zip does not conta
 [ -f "$performer" ] || fail "$performer missing"
 [ ! -e "$root/scrapers/OnlyFansAll.yml" ] || fail "old scrapers/OnlyFansAll.yml is still present"
 
-python3 -I - "$posts" "$performer" <<'PY' || fail "scraper YAML checks failed"
+python3 -I - "$posts" "$performer" "$fixture" <<'PY' || fail "scraper YAML checks failed"
+import datetime
 import re
+import subprocess
 import sys
 
 import yaml
@@ -107,6 +110,65 @@ for spec in studio_specs:
     for user in users:
         studio = re.sub(studio_regex["regex"], to_py_repl(studio_regex["with"]), user)
         assert studio == f"{user} (OnlyFans)", f"studio of {user!r} gave {studio!r}"
+
+# Scene and Image fields run against the anonymised Coomer post in the fixture.
+# jq stands in for Stash's gjson: a plain path becomes .a.b, and the multipath
+# [a,b]|@tostr becomes [.a,.b]|tojson. This checks the YAML's selectors and
+# postProcess steps on sample data; it does not run Stash or gjson itself.
+fixture = sys.argv[3]
+
+GO_DATE_LAYOUT = "2006-01-02T15:04:05"
+
+def gjson_to_jq(selector):
+    m = re.fullmatch(r"\[([A-Za-z0-9_.,]+)\]\|@tostr", selector)
+    if m:
+        return "[" + ",".join("." + p for p in m.group(1).split(",")) + "]|tojson"
+    assert re.fullmatch(r"[A-Za-z0-9_.]+", selector), f"selector {selector!r} is not a plain or multipath path"
+    return "." + selector
+
+def jq_value(selector):
+    out = subprocess.run(["jq", "-j", gjson_to_jq(selector), fixture],
+                         check=True, capture_output=True, text=True)
+    return out.stdout
+
+def apply_post(value, steps):
+    for step in steps or []:
+        if "replace" in step:
+            for r in step["replace"]:
+                value = re.sub(r["regex"], to_py_repl(r["with"]), value)
+        elif "parseDate" in step:
+            # PyYAML reads the unquoted layout as a datetime; Stash reads it as a Go layout.
+            layout = str(step["parseDate"]).replace(" ", "T")
+            assert layout == GO_DATE_LAYOUT, f"parseDate layout {layout!r} is not handled"
+            value = datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").strftime("%Y-%m-%d")
+        else:
+            raise AssertionError(f"unhandled postProcess step {step!r}")
+    return value
+
+def scrape(entry):
+    return apply_post(jq_value(entry["selector"]), entry.get("postProcess"))
+
+expected = {
+    "Title": "Sample post title",
+    "Details": "Sample post caption.",
+    "Date": "2020-06-14",
+    "Studio": "some-user (OnlyFans)",
+    "URLs": "https://onlyfans.com/10000001/some-user",
+}
+
+scene_spec = posts["jsonScrapers"]["sceneScraper"]["scene"]
+image_spec = posts["jsonScrapers"]["imageScraper"]["image"]
+for label, spec in (("sceneScraper scene", scene_spec), ("imageScraper image", image_spec)):
+    assert "URLs" in spec, f"{label} has no URLs field (post URL not mapped)"
+    got = {
+        "Title": scrape(spec["Title"]),
+        "Details": scrape(spec["Details"]),
+        "Date": scrape(spec["Date"]),
+        "Studio": scrape(spec["Studio"]["Name"]),
+        "URLs": scrape(spec["URLs"]),
+    }
+    for field, want in expected.items():
+        assert got[field] == want, f"{label} {field}: got {got[field]!r}, want {want!r}"
 
 print("scraper YAML checks passed")
 PY

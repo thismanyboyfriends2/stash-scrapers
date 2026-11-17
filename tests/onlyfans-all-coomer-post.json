@@ -1,0 +1,43 @@
+{
+  "post": {
+    "id": "10000001",
+    "user": "some-user",
+    "service": "onlyfans",
+    "title": "Sample post title",
+    "content": "Sample post caption.",
+    "embed": {},
+    "shared_file": false,
+    "added": "2023-09-02T23:07:06.088286",
+    "published": "2020-06-14T11:55:32",
+    "edited": null,
+    "file": {
+      "name": "00000000-0000-4000-8000-000000000001.jpg",
+      "path": "/aa/bb/0000000000000000000000000000000000000000000000000000000000000001.jpg"
+    },
+    "attachments": [
+      {
+        "name": "00000000-0000-4000-8000-000000000002.jpg",
+        "path": "/cc/dd/0000000000000000000000000000000000000000000000000000000000000002.jpg"
+      }
+    ],
+    "poll": null,
+    "captions": null,
+    "tags": null,
+    "next": "10000002",
+    "prev": "10000000"
+  },
+  "attachments": [],
+  "previews": [
+    {
+      "type": "thumbnail",
+      "server": "https://n1.coomer.st",
+      "name": "00000000-0000-4000-8000-000000000001.jpg",
+      "path": "/aa/bb/0000000000000000000000000000000000000000000000000000000000000001.jpg"
+    }
+  ],
+  "videos": [],
+  "props": {
+    "flagged": null,
+    "revisions": []
+  }
+}
