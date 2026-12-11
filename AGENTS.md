@@ -58,6 +58,6 @@ Five canonical triage-role labels, kept separate from this repo's own work-type 
 
 ### Domain docs
 
-Single-context layout: read `CONTEXT.md` and `docs/adr/` at the repo root before making an
+Single-context layout: read `GLOSSARY.md` and `docs/adr/` at the repo root before making an
 architectural change, if they exist. See `docs/agents/domain.md` if present for more on how to
 use them.
