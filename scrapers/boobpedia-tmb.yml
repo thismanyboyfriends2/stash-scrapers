@@ -1,6 +1,6 @@
 name: "Boobpedia TMB"
-# Started from the official CommunityScrapers Boobpedia.yml (AGPLv3.0), with DeathDate, Tattoos,
-# Piercings and the StashDB ethnicity table added.
+# Started from the official CommunityScrapers Boobpedia.yml (AGPLv3.0), with DeathDate and the
+# StashDB ethnicity table added.
 performerByURL:
   - action: scrapeXPath
     url:
@@ -42,22 +42,6 @@ xPathScrapers:
               - regex: (.*\d\d\d\d).*
                 with: $1
           - parseDate: January 2 2006
-      Tattoos:
-        selector: //table//tr/td/b[text()='Tattoos']/../following-sibling::td
-        postProcess:
-          - replace:
-              - regex: \[\d*\]
-                with: ""
-              - regex: ^\s+|\s+$
-                with: ""
-      Piercings:
-        selector: //table//tr/td/b[text()='Piercings']/../following-sibling::td
-        postProcess:
-          - replace:
-              - regex: \[\d*\]
-                with: ""
-              - regex: ^\s+|\s+$
-                with: ""
       Ethnicity:
         selector: //table//tr/td/b[text()='Ethnicity']/../following-sibling::td/a
         postProcess:

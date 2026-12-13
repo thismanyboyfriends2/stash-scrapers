@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the boobpedia-tmb scraper: it builds into index.yml, and its performer XPath
 # fields run against a saved Boobpedia page (tests/boobpedia-tmb-anna-nicole-smith.htm,
-# a trimmed real page whose Tattoos and Piercings rows are synthetic).
+# a trimmed real page).
 # lxml stands in for Stash's XPath engine; the check does not run Stash itself.
 # Run from anywhere: tests/boobpedia-tmb_test.sh
 set -euo pipefail
@@ -44,7 +44,7 @@ official = ["Name", "Birthdate", "Ethnicity", "EyeColor", "Height", "Weight", "M
             "Details", "Country"]
 for f in official:
     assert f in fields, f"official field {f} is missing"
-for f in ("DeathDate", "Tattoos", "Piercings"):
+for f in ("DeathDate",):
     assert f in fields, f"new field {f} is missing"
 assert scraper["performerByURL"][0]["action"] == "scrapeXPath"
 assert "performerByName" in scraper, "search by name is missing"
@@ -91,8 +91,6 @@ check("FakeTits", "Fake")
 
 # New fields.
 check("DeathDate", "2007-02-08")
-check("Tattoos", "Butterfly on lower back")
-check("Piercings", "Navel")
 
 # Ethnicity maps to StashDB values; unmatched values pass through.
 eth = fields["Ethnicity"]["postProcess"]
