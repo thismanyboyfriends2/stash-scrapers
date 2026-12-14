@@ -98,16 +98,20 @@ xPathScrapers:
               "Enhanced": "Fake"
               "Natural": "Natural"
       HairColor:
-        selector: //table//tr/td[contains(b,'Hair')]/following-sibling::td//text()
-        concat: ", "
+        # First colour only (the cell also lists later colours and length/style),
+        # mapped to StashDB's hair colour values; unmatched values pass through.
+        selector: (//table//tr/td[contains(b,'Hair')]/following-sibling::td//a)[1]
         postProcess:
-          - replace:
-              - regex: (,,)
-                with: ","
-              - regex: ( , )
-                with: " "
-              - regex: \[\d*\]
-                with: ""
+          - map:
+              Brown: Brunette
+              Blond: Blonde
+              Gray: Grey
+              Silver: Grey
+              White: Grey
+              Ginger: Red
+              Strawberry blonde: Blonde
+              Multicolored: Various
+              Multicolor: Various
       # nbsp; screws up the parsing, so use contains instead
       CareerStart:
         selector: //table//tr/td/b[text()[contains(.,'active')]]/../following-sibling::td

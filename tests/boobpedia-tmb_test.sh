@@ -92,6 +92,13 @@ check("FakeTits", "Fake")
 # New fields.
 check("DeathDate", "2007-02-08")
 
+# Hair colour keeps only the first colour, mapped to StashDB's values.
+check("HairColor", "Blonde")
+hair = [s["map"] for s in fields["HairColor"].get("postProcess", []) if "map" in s]
+assert len(hair) == 1, "HairColor needs one map step"
+for src, dst in {"Brown": "Brunette", "Blond": "Blonde", "Gray": "Grey"}.items():
+    assert hair[0].get(src) == dst, f"HairColor map: {src} should map to {dst}"
+
 # Ethnicity maps to StashDB values; unmatched values pass through.
 eth = fields["Ethnicity"]["postProcess"]
 maps = [s["map"] for s in eth if "map" in s]
